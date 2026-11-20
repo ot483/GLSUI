@@ -2,7 +2,7 @@
 
 Code that reproduces every figure, table and number in:
 
-> Tal, O. and Gal, G. *Shoreline urbanization is associated with nighttime warming of subtropical lake surface water.*
+> Tal, O., Senders, S. and Gal, G. *Regional urbanization is associated with nighttime warming of subtropical lake surface water.*
 
 The analyses run on the GLSUI dataset deposited on Harvard Dataverse (DOI: [to be added]). The code starts from those per-lake tables. The code that extracted them from the satellite archives (HydroLAKES rings, ESRI and GHSL zonal statistics, MODIS, Landsat and ERA5-Land) is not part of this repository. The Methods section of the paper describes those steps.
 
