@@ -30,7 +30,8 @@ def per_lake_slope(df, ycol, key="Hylak_id", xcol="year"):
 
 # ---- load annual series ----
 lst = pd.read_csv(f"{BP}/data/lst_lake_annual_wateronly.csv.gz",
-                  usecols=["Hylak_id", "year", "lst_night_mean_K"])
+                  usecols=["Hylak_id", "year", "lst_night_mean_K", "used_low_water_fallback"])
+lst = lst[lst.used_low_water_fallback == 0].drop(columns="used_low_water_fallback")  # clean water pixels only
 era = pd.read_csv(f"{BP}/data/era5_lake_annual.csv.gz",
                   usecols=["Hylak_id", "year", "value_mean_air_temp_K"])
 # restrict to the LST window and align to common (lake,year)

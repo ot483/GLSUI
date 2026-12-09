@@ -31,6 +31,7 @@ OUTDIR = ROOT/"results"
 FIGDIR = ROOT/"figures"
 MATCH_MIN = 60          # +/- minutes for in-situ match to overpass
 MAX_QA_ERR = 1          # keep LST err class <=1 (<=2 K)
+MONTHS = range(5, 12)   # ice-free May-November
 
 COORDS = {
  "45001":(48.061,-87.793),"45004":(47.583,-86.586),"45006":(47.335,-89.793),
@@ -60,8 +61,16 @@ def main():
     ins=ins.sort_values("time_utc")
     mod=pd.read_csv(MODIS, dtype={"station":str})
     mod["date"]=pd.to_datetime(mod["date"])
-    # dedupe adjacent-tile duplicates: mean over (station,date), skipna
-    mod=mod.groupby(["station","date"], as_index=False).mean(numeric_only=True)
+    mod=mod[mod.date.dt.month.isin(MONTHS)]
+    # Terra and Aqua are separate rows on the same date (no sensor column), so every overpass is
+    # kept as its own observation; only adjacent-tile duplicates (same period and view time) are merged.
+    obs=[]
+    for per,c,vt,qa in (("day","lst_day_K","day_view_time_h","qa_day_err"),
+                        ("night","lst_night_K","night_view_time_h","qa_night_err")):
+        s=mod[["station","date",c,vt,qa]].dropna(subset=[c,vt]).rename(columns={c:"lstk",vt:"vt",qa:"qa"})
+        s["vt"]=s.vt.round(1); s["period"]=per
+        obs.append(s.groupby(["station","date","period","vt"], as_index=False).agg(lstk=("lstk","mean"), qa=("qa","max")))
+    mod=pd.concat(obs, ignore_index=True)
 
     rows=[]
     for st,(lat,lon) in COORDS.items():
@@ -71,12 +80,13 @@ def main():
         isub=isub.set_index("time_utc")["wtmp_c"]
         utc_off=lon/15.0   # local_solar = utc + lon/15 ; utc = solar - lon/15
         for _,r in msub.iterrows():
-            for per,lstk,vt,qa in (("day",r.lst_day_K,r.day_view_time_h,r.qa_day_err),
-                                   ("night",r.lst_night_K,r.night_view_time_h,r.qa_night_err)):
-                if not np.isfinite(lstk) or not np.isfinite(vt): continue
+            for per,lstk,vt,qa in ((r.period,r.lstk,r.vt,r.qa),):
                 if np.isfinite(qa) and qa>MAX_QA_ERR: continue
-                # overpass UTC = solar_time - lon/15 (hours), anchored on date
-                t_utc=r.date.tz_localize("UTC")+pd.to_timedelta(vt-utc_off, unit="h")
+                # overpass UTC = solar_time - lon/15 (hours); the file date is a UTC day, so an
+                # overpass that would fall past its end (Terra night, ~22:30 solar) belongs to the previous evening
+                h=vt-utc_off
+                if h>=24: h-=24
+                t_utc=r.date.tz_localize("UTC")+pd.to_timedelta(h, unit="h")
                 lo=t_utc-pd.Timedelta(minutes=MATCH_MIN); hi=t_utc+pd.Timedelta(minutes=MATCH_MIN)
                 win=isub.loc[lo:hi]
                 if len(win)==0: continue
@@ -124,7 +134,7 @@ def main():
                     label=f"fit (slope={s['slope']:.2f})")
             ax.set_xlim(lims); ax.set_ylim(lims); ax.set_aspect("equal")
             ax.set_xlabel("In-situ water temp (°C, ~1 m)"); ax.set_ylabel("MODIS LST (°C, skin)")
-            ax.set_title(f"{per.capitalize()} (Terra)\nn={s['n']:,}  R²={s['r2']:.2f}  "
+            ax.set_title(f"{per.capitalize()} (Terra and Aqua, May-Nov)\nn={s['n']:,}  R²={s['r2']:.2f}  "
                          f"RMSE={s['rmse']:.2f} °C  bias={s['bias_modis_minus_insitu']:+.2f} °C")
             ax.legend(loc="upper left", fontsize=8)
         fig.suptitle("MODIS LST vs in-situ water temperature at 9 offshore Great Lakes buoys, 2010-2022", fontsize=11)

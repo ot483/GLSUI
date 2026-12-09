@@ -4,7 +4,7 @@ Code that reproduces every figure, table and number in:
 
 > Tal, O., Senders, S. and Gal, G. *Regional urbanization is associated with nighttime warming of subtropical lake surface water.*
 
-The analyses run on the GLSUI dataset deposited on Harvard Dataverse (DOI: [to be added]). The code starts from those per-lake tables. The code that extracted them from the satellite archives (HydroLAKES rings, ESRI and GHSL zonal statistics, MODIS, Landsat and ERA5-Land) is not part of this repository. The Methods section of the paper describes those steps.
+The analyses run on the GLSUI dataset deposited on Harvard Dataverse (DOI: [to be added]). The code starts from those per-lake tables. The code that extracted them from the satellite archives (HydroLAKES rings, ESRI and GHSL zonal statistics, MODIS and Landsat) is not part of this repository, and the Methods section of the paper describes those steps. The ERA5-Land extraction is included in `scripts/era5/`. `02_extract_era5_to_csv.py` sampled the CDS monthly-means product at the lake centroids. For September 2022 to February 2024 that product serves precipitation and solar radiation that are inconsistent with the hourly ERA5-Land record, and `03_era5_hourly_repair.py` recomputes those months from the hourly product and rebuilds the deposited climate tables. Both need a CDS API key and are not run by `run_all.sh`.
 
 ## Quick start
 
@@ -64,12 +64,13 @@ run_all.sh   runs everything in order
 | Shoreline built-up growth, 2000-2020 | `54_fig2_temporal.py` | printed to `results/logs/54_fig2_temporal.log` |
 | Main estimate (subtropical night ρ at 1 km) and the five-ring profile | `37_distance_decay.py` | `results/distance_decay_composite_2010_2024.{csv,json}` |
 | Per-indicator ρ, size classes, Q5-Q1 difference, depth interaction | `40_robustness_5ring.py` | `results/robustness_5ring.json` |
-| Shallow lakes × broad ring | `42_high_regime_5ring.py` | `results/high_regime_5ring.json` |
+| Quintile difference at the 5-10 km ring; shallow lakes × broad ring | `42_high_regime_5ring.py` | `results/high_regime_5ring.json` |
 | Four-modulator interaction test (FDR) | `26_mechanism_fingerprint.py` | `results/mechanism_fingerprint_2010_2024.{csv,json}` |
 | Water-purity test (≥50, ≥70, ≥80% open water) | `22_lst_size_stratified.py` | `results/lst_size_stratified_2010_2024_wf{50,70,80}.{csv,json}` |
 | Long-difference (within-lake) coefficients and drought split | `39_longitudinal_5ring.py` | `results/longdiff_5ring_2017_2024.{csv,json}` |
 | Region fixed effects on the long difference | `44_region_fe_longdiff.py` | `results/region_fe_longdiff.json` |
 | Joint near-shore and regional model, block sizes, zone boundaries, partial Pearson, E-value, long-difference leverage | `43_referee_robustness.py` | `results/referee_robustness.json` |
+| Cold-zone values under rank-based adjustment of the controls | `61_rank_residual_estimator.py` | `results/rank_residual_estimator.json` |
 | Warming-rate validation (purity, sampling drift) | `49_trend_validation.py` | `results/trend_validation_tropical.json` |
 | Landsat vs MODIS agreement and partial ρ | `24_landsat_modis_agreement.py` | `results/landsat_modis_agreement_2010_2024.{csv,json}`, `results/landsat_partial_r_2010_2024.csv` |
 | Buoy validation (R², slope, bias) | `32_insitu_validation.py` | `results/insitu_validation_summary.{csv,json}` |

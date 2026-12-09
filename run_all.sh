@@ -26,6 +26,7 @@ for w in 0.5 0.7 0.8; do LOGTAG=_wf$w args 22_lst_size_stratified --min-water-fr
 step 39_longitudinal_5ring
 step 44_region_fe_longdiff
 step 43_referee_robustness
+step 61_rank_residual_estimator
 # 4. Warming-rate trends (Table 1, Fig. 5)
 step 48_trend_analysis
 step 49_trend_validation
